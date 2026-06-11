@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generador de Fichas Técnicas</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f0f0f; --surface: #1a1a1a; --surface2: #242424;
+    --border: #2e2e2e; --border2: #3a3a3a;
+    --text: #f0f0f0; --text2: #999; --text3: #666;
+    --accent: #e8c547; --accent2: #c9a93a;
+    --success: #4caf7d; --error: #e05c5c;
+    --mono: 'IBM Plex Mono', monospace; --sans: 'IBM Plex Sans', sans-serif;
+  }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; }
+  header { border-bottom: 1px solid var(--border); padding: 20px 40px; display: flex; align-items: center; gap: 16px; background: var(--surface); }
+  .logo-mark { width: 36px; height: 36px; background: var(--accent); border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .logo-mark svg { width: 20px; height: 20px; fill: #0f0f0f; }
+  .header-text h1 { font-size: 15px; font-weight: 600; letter-spacing: 0.02em; }
+  .header-text p { font-size: 12px; color: var(--text3); margin-top: 1px; font-family: var(--mono); }
+  .api-badge { margin-left: auto; font-family: var(--mono); font-size: 11px; padding: 4px 10px; border-radius: 4px; border: 1px solid var(--success); color: var(--success); }
+  main { max-width: 960px; margin: 0 auto; padding: 40px; }
+  .search-block { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 28px; margin-bottom: 32px; }
+  .search-label { font-size: 11px; font-family: var(--mono); color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px; display: block; }
+  .search-row { display: flex; gap: 10px; }
+  .search-row input { flex: 1; background: var(--bg); border: 1px solid var(--border2); border-radius: 6px; padding: 12px 16px; font-size: 14px; font-family: var(--sans); color: var(--text); outline: none; transition: border-color 0.15s; }
+  .search-row input:focus { border-color: var(--accent); }
+  .search-row input::placeholder { color: var(--text3); }
+  .btn-search { background: var(--accent); color: #0f0f0f; border: none; border-radius: 6px; padding: 12px 24px; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 8px; transition: background 0.15s; }
+  .btn-search:hover { background: var(--accent2); }
+  .btn-search:disabled { opacity: 0.4; cursor: not-allowed; }
+  .examples-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+  .ex-label { font-size: 11px; color: var(--text3); font-family: var(--mono); }
+  .ex-chip { font-size: 11px; font-family: var(--mono); background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; padding: 4px 10px; cursor: pointer; color: var(--text2); transition: border-color 0.15s, color 0.15s; }
+  .ex-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .status-bar { font-size: 12px; font-family: var(--mono); color: var(--text3); margin-top: 12px; min-height: 18px; display: flex; align-items: center; gap: 8px; }
+  .spinner { width: 12px; height: 12px; border: 2px solid var(--border2); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; flex-shrink: 0; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 720px) { .results-grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .panel-header { padding: 14px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--surface2); }
+  .panel-title { font-size: 11px; font-family: var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text2); display: flex; align-items: center; gap: 8px; }
+  .panel-title .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+  .btn-copy, .btn-dl-all { font-size: 11px; font-family: var(--mono); background: transparent; border: 1px solid var(--border2); border-radius: 4px; padding: 4px 10px; color: var(--text2); cursor: pointer; transition: border-color 0.15s, color 0.15s; }
+  .btn-copy:hover, .btn-dl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .ficha-body { padding: 20px; font-size: 13px; line-height: 1.75; color: var(--text2); max-height: 520px; overflow-y: auto; font-family: var(--sans); }
+  .ficha-body::-webkit-scrollbar { width: 4px; }
+  .ficha-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+  .ficha-section-title { color: var(--accent); font-weight: 600; font-size: 12px; letter-spacing: 0.05em; margin-top: 16px; margin-bottom: 4px; display: block; }
+  .images-body { padding: 16px; }
+  .images-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .img-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; position: relative; }
+  .img-card input[type=checkbox] { position: absolute; top: 6px; left: 6px; width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; z-index: 2; }
+  .img-card img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; display: block; cursor: pointer; }
+  .img-card img:hover { opacity: 0.85; }
+  .img-card-footer { padding: 6px 8px; display: flex; justify-content: flex-end; }
+  .btn-img-dl { font-size: 10px; font-family: var(--mono); background: transparent; border: 1px solid var(--border2); border-radius: 3px; padding: 3px 8px; color: var(--text3); cursor: pointer; transition: border-color 0.15s, color 0.15s; }
+  .btn-img-dl:hover { border-color: var(--accent); color: var(--accent); }
+  .empty-state { padding: 40px 20px; text-align: center; color: var(--text3); font-family: var(--mono); font-size: 12px; line-height: 1.8; }
+  .error-msg { padding: 12px 16px; background: rgba(224,92,92,0.1); border: 1px solid rgba(224,92,92,0.3); border-radius: 6px; color: var(--error); font-size: 12px; font-family: var(--mono); margin-top: 12px; display: none; }
+  .copied-tag { font-size: 10px; font-family: var(--mono); color: var(--success); margin-left: 8px; display: none; }
+  .img-count-tag { font-size: 10px; font-family: var(--mono); color: var(--text3); margin-left: 6px; }
+  .progress-dots span { animation: blink 1.2s infinite; opacity: 0; }
+  .progress-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .progress-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%,100%{opacity:0} 50%{opacity:1} }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo-mark">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9 3v12.5a3.5 3.5 0 1 0 2 3.17V7h6V3H9z"/></svg>
+  </div>
+  <div class="header-text">
+    <h1>Generador de Fichas Técnicas</h1>
+    <p>Casa de música · SerpAPI + Google Search</p>
+  </div>
+  <div class="api-badge">● API conectada</div>
+</header>
+
+<main>
+  <div class="search-block">
+    <label class="search-label" for="prod-input">Código + nombre del producto</label>
+    <div class="search-row">
+      <input type="text" id="prod-input" placeholder="Ej: EC7248 BATERIA ELECTRONICA DONNER GROOVE ULTRA-5 CUERPOS 4 PLATILLOS" autocomplete="off" />
+      <button class="btn-search" id="btn-buscar" onclick="buscarProducto()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Buscar
+      </button>
+    </div>
+    <div class="examples-row">
+      <span class="ex-label">Ejemplos:</span>
+      <span class="ex-chip" onclick="cargar('EC7248 BATERIA ELECTRONICA DONNER GROOVE ULTRA-5 CUERPOS 4 PLATILLOS')">EC7248 Donner Groove Ultra</span>
+      <span class="ex-chip" onclick="cargar('EC6983 BATERIA ELECTRONICA DONNER BEAT-BOMBO+4 PADS-3 PLATILLOS')">EC6983 Donner Beat</span>
+      <span class="ex-chip" onclick="cargar('Casio CT-X5000 teclado arreglista')">Casio CT-X5000</span>
+      <span class="ex-chip" onclick="cargar('Yamaha PSR-E473 teclado portatil')">Yamaha PSR-E473</span>
+    </div>
+    <div class="status-bar" id="status-bar"></div>
+    <div class="error-msg" id="error-msg"></div>
+  </div>
+
+  <div class="results-grid">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title"><span class="dot"></span>Ficha técnica</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="copied-tag" id="copied-tag">✓ copiado</span>
+          <button class="btn-copy" onclick="copiarFicha()">copiar</button>
+        </div>
+      </div>
+      <div class="ficha-body" id="ficha-body">
+        <div class="empty-state">Ingresá un producto para<br>generar la ficha técnica.</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title"><span class="dot"></span>Imágenes <span class="img-count-tag" id="img-count"></span></span>
+        <button class="btn-dl-all" onclick="descargarSeleccionadas()">descargar selec.</button>
+      </div>
+      <div class="images-body" id="images-body">
+        <div class="empty-state">Las imágenes del producto<br>aparecerán aquí.</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  const SERP_KEY = 'f972ec07743268e2803ba47090eff307d3479da319bfdce1177637f61edecefa';
+  let fichaTexto = '';
+  let imagenesEncontradas = [];
+
+  function cargar(txt) { document.getElementById('prod-input').value = txt; }
+
+  function setStatus(msg, loading) {
+    const bar = document.getElementById('status-bar');
+    if (!msg) { bar.innerHTML = ''; return; }
+    bar.innerHTML = loading
+      ? `<div class="spinner"></div><span>${msg}<span class="progress-dots"><span>.</span><span>.</span><span>.</span></span></span>`
+      : `<span style="color:var(--success)">✓</span><span style="color:var(--text2)">${msg}</span>`;
+  }
+
+  function setError(msg) {
+    const el = document.getElementById('error-msg');
+    el.style.display = msg ? 'block' : 'none';
+    el.textContent = msg || '';
+  }
+
+  async function buscarProducto() {
+    const query = document.getElementById('prod-input').value.trim();
+    if (!query) return;
+
+    document.getElementById('btn-buscar').disabled = true;
+    setError('');
+    document.getElementById('ficha-body').innerHTML = '<div class="empty-state">Buscando información<span class="progress-dots"><span>.</span><span>.</span><span>.</span></span></div>';
+    document.getElementById('images-body').innerHTML = '<div class="empty-state">Buscando imágenes<span class="progress-dots"><span>.</span><span>.</span><span>.</span></span></div>';
+    document.getElementById('img-count').textContent = '';
+    fichaTexto = '';
+    imagenesEncontradas = [];
+
+    try {
+      setStatus('Buscando información del producto', true);
+      await Promise.all([buscarFicha(query), buscarImagenes(query)]);
+      setStatus(`Listo — ficha generada y ${imagenesEncontradas.length} imágenes encontradas`, false);
+    } catch(e) {
+      setError('Error: ' + e.message);
+      setStatus('');
+    } finally {
+      document.getElementById('btn-buscar').disabled = false;
+    }
+  }
+
+  async function buscarFicha(query) {
+    const searchQuery = `${query} especificaciones técnicas características ficha`;
+    const url = `https://serpapi.com/search.json?q=${encodeURIComponent(searchQuery)}&api_key=${SERP_KEY}&num=5&hl=es&gl=ar`;
+
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Error HTTP ${res.status}`);
+    const data = await res.json();
+    const items = data.organic_results || [];
+
+    if (!items.length) { renderFichaVacia(); return; }
+
+    const partes = query.trim().split(' ');
+    const codigo = partes.find(p => /^[A-Z]{1,3}\d{3,}/.test(p)) || '';
+    const marca = partes.find(p => p.length > 3 && isNaN(p) && p !== codigo) || partes[1] || '';
+    const modelo = partes.slice(0, 5).join(' ');
+
+    let features = [];
+    let specFound = [];
+    let snippets = items.map(i => i.snippet || '').join(' ');
+
+    items.forEach(item => {
+      const text = (item.title || '') + ' ' + (item.snippet || '');
+      if (text.match(/característica|función|incluye|equipado|viene con|dispone|cuenta con/i)) {
+        const sentences = text.split(/[.!?]/).filter(s => s.trim().length > 25);
+        sentences.slice(0, 2).forEach(s => {
+          const clean = s.trim().replace(/\s+/g, ' ');
+          if (clean.length > 25 && !features.find(f => f.includes(clean.slice(0, 20)))) features.push(clean);
+        });
+      }
+    });
+
+    if (snippets.match(/(\d+)\s*teclas/i)) specFound.push('Teclado: ' + snippets.match(/(\d+)\s*teclas/i)[0]);
+    if (snippets.match(/(\d+)\s*tonos?/i)) specFound.push('Tonos: ' + snippets.match(/(\d+)\s*tonos?/i)[0]);
+    if (snippets.match(/(\d+)\s*ritmos?/i)) specFound.push('Ritmos: ' + snippets.match(/(\d+)\s*ritmos?/i)[0]);
+    if (snippets.match(/(\d+\s*[Ww])/)) specFound.push('Potencia: ' + snippets.match(/(\d+\s*[Ww])/)[0]);
+    if (snippets.match(/polifonía[:\s]+(\d+)/i)) specFound.push('Polifonía: ' + snippets.match(/(\d+)/)[0] + ' voces');
+    if (snippets.match(/bluetooth/i)) specFound.push('Bluetooth: Sí');
+    if (snippets.match(/usb[- ]?midi/i)) specFound.push('USB MIDI: Sí');
+    if (snippets.match(/usb[- ]?audio/i)) specFound.push('USB Audio: Sí');
+    if (snippets.match(/(\d+)\s*pads?/i)) specFound.push('Pads: ' + snippets.match(/(\d+)\s*pads?/i)[0]);
+    if (snippets.match(/(\d+\.?\d*)\s*kg/i)) specFound.push('Peso: ' + snippets.match(/(\d+\.?\d*)\s*kg/i)[0]);
+
+    const intro = items[0]?.snippet?.split('.')[0] || `El ${modelo} es un instrumento musical de la marca ${marca}.`;
+
+    let txt = '';
+    txt += `**INTRODUCCIÓN**\n${intro.trim()}\n\n`;
+    txt += `**PRINCIPALES CARACTERÍSTICAS**\n`;
+    if (features.length) features.slice(0, 8).forEach(f => { txt += `• ${f}\n`; });
+    items.slice(0, 3).forEach(item => {
+      const s = (item.snippet || '').split('.')[0].trim();
+      if (s.length > 30 && !features.find(f => f.includes(s.slice(0, 20)))) txt += `• ${s}\n`;
+    });
+    txt += `\n**ESPECIFICACIONES TÉCNICAS**\n`;
+    if (codigo) txt += `Código: ${codigo}\n`;
+    txt += `Marca: ${marca}\nModelo: ${modelo}\n`;
+    if (specFound.length) specFound.forEach(s => { txt += `${s}\n`; });
+    else txt += `(Consultá las especificaciones completas en la página oficial del fabricante)\n`;
+    txt += `\n**CONCLUSIÓN**\nEl ${modelo} es una solución completa para músicos que buscan calidad y versatilidad. Con sus características técnicas y opciones de conectividad, resulta adecuado tanto para práctica doméstica como para presentaciones en vivo y producción musical.`;
+
+    fichaTexto = txt;
+    renderFicha(txt);
+  }
+
+  function renderFicha(texto) {
+    document.getElementById('ficha-body').innerHTML = texto
+      .replace(/\*\*([^*]+)\*\*/g, '<span class="ficha-section-title">$1</span>')
+      .replace(/\n/g, '<br>');
+  }
+
+  function renderFichaVacia() {
+    document.getElementById('ficha-body').innerHTML = '<div class="empty-state">No se encontró información.<br>Intentá con más detalles.</div>';
+  }
+
+  async function buscarImagenes(query) {
+    const url = `https://serpapi.com/search.json?q=${encodeURIComponent(query + ' producto fondo blanco')}&api_key=${SERP_KEY}&tbm=isch&num=9&hl=es`;
+
+    const res = await fetch(url);
+    if (!res.ok) { document.getElementById('images-body').innerHTML = '<div class="empty-state">No se pudieron cargar imágenes.</div>'; return; }
+    const data = await res.json();
+    const items = (data.images_results || []).filter(i => i.original);
+
+    imagenesEncontradas = items;
+    renderImagenes(items);
+  }
+
+  function renderImagenes(items) {
+    const body = document.getElementById('images-body');
+    const count = document.getElementById('img-count');
+
+    if (!items.length) {
+      body.innerHTML = '<div class="empty-state">No se encontraron imágenes.</div>';
+      count.textContent = '';
+      return;
+    }
+
+    count.textContent = `${items.length} encontradas`;
+    let html = '<div class="images-grid">';
+    items.forEach((item, i) => {
+      const src = item.original;
+      html += `
+        <div class="img-card">
+          <input type="checkbox" id="chk${i}" checked>
+          <img src="${src}" alt="imagen ${i+1}" loading="lazy"
+            onerror="this.closest('.img-card').style.display='none'"
+            onclick="document.getElementById('chk${i}').click()" />
+          <div class="img-card-footer">
+            <button class="btn-img-dl" onclick="descargarImagen('${src}', ${i})">↓ jpg</button>
+          </div>
+        </div>`;
+    });
+    html += '</div>';
+    body.innerHTML = html;
+  }
+
+  function descargarImagen(url, idx) {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `imagen_${String(idx+1).padStart(2,'0')}.jpg`;
+    a.target = '_blank';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  function descargarSeleccionadas() {
+    const checks = document.querySelectorAll('.img-card input[type=checkbox]:checked');
+    if (!checks.length) { alert('Seleccioná al menos una imagen.'); return; }
+    checks.forEach((chk, i) => {
+      const img = chk.closest('.img-card').querySelector('img');
+      if (img) setTimeout(() => descargarImagen(img.src, i), i * 300);
+    });
+  }
+
+  function copiarFicha() {
+    if (!fichaTexto) return;
+    navigator.clipboard.writeText(fichaTexto.replace(/\*\*([^*]+)\*\*/g, '$1')).then(() => {
+      const tag = document.getElementById('copied-tag');
+      tag.style.display = 'inline';
+      setTimeout(() => { tag.style.display = 'none'; }, 2500);
+    });
+  }
+
+  document.getElementById('prod-input').addEventListener('keydown', e => { if (e.key === 'Enter') buscarProducto(); });
+</script>
+</body>
+</html>
