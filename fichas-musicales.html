@@ -12,7 +12,7 @@
     --border: #2e2e2e; --border2: #3a3a3a;
     --text: #f0f0f0; --text2: #999; --text3: #666;
     --accent: #e8c547; --accent2: #c9a93a;
-    --success: #4caf7d; --error: #e05c5c;
+    --success: #4caf7d; --error: #e05c5c; --warn: #e89847;
     --mono: 'IBM Plex Mono', monospace; --sans: 'IBM Plex Sans', sans-serif;
   }
   body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; }
@@ -23,6 +23,13 @@
   .header-text p { font-size: 12px; color: var(--text3); margin-top: 1px; font-family: var(--mono); }
   .api-badge { margin-left: auto; font-family: var(--mono); font-size: 11px; padding: 4px 10px; border-radius: 4px; border: 1px solid var(--success); color: var(--success); }
   main { max-width: 960px; margin: 0 auto; padding: 40px; }
+
+  /* CORS WARNING BANNER */
+  .cors-banner { background: rgba(232,152,71,0.08); border: 1px solid rgba(232,152,71,0.3); border-radius: 8px; padding: 14px 18px; margin-bottom: 20px; display: none; }
+  .cors-banner-title { font-size: 12px; font-weight: 600; color: var(--warn); font-family: var(--mono); margin-bottom: 6px; }
+  .cors-banner-body { font-size: 12px; color: var(--text2); line-height: 1.7; }
+  .cors-banner-body a { color: var(--accent); }
+
   .search-block { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 28px; margin-bottom: 32px; }
   .search-label { font-size: 11px; font-family: var(--mono); color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px; display: block; }
   .search-row { display: flex; gap: 10px; }
@@ -40,17 +47,24 @@
   .spinner { width: 12px; height: 12px; border: 2px solid var(--border2); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; flex-shrink: 0; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-  @media (max-width: 720px) { .results-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 720px) { .results-grid { grid-template-columns: 1fr; } main { padding: 20px; } }
   .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
   .panel-header { padding: 14px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--surface2); }
   .panel-title { font-size: 11px; font-family: var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text2); display: flex; align-items: center; gap: 8px; }
   .panel-title .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
   .btn-copy, .btn-dl-all { font-size: 11px; font-family: var(--mono); background: transparent; border: 1px solid var(--border2); border-radius: 4px; padding: 4px 10px; color: var(--text2); cursor: pointer; transition: border-color 0.15s, color 0.15s; }
   .btn-copy:hover, .btn-dl-all:hover { border-color: var(--accent); color: var(--accent); }
-  .ficha-body { padding: 20px; font-size: 13px; line-height: 1.75; color: var(--text2); max-height: 520px; overflow-y: auto; font-family: var(--sans); }
+  .ficha-body { padding: 20px; font-size: 13px; line-height: 1.85; color: var(--text2); max-height: 560px; overflow-y: auto; font-family: var(--sans); }
   .ficha-body::-webkit-scrollbar { width: 4px; }
   .ficha-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
-  .ficha-section-title { color: var(--accent); font-weight: 600; font-size: 12px; letter-spacing: 0.05em; margin-top: 16px; margin-bottom: 4px; display: block; }
+  .ficha-section-title { color: var(--accent); font-weight: 600; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 20px; margin-bottom: 8px; display: block; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .ficha-section-title:first-child { margin-top: 0; }
+  .ficha-bullet { display: flex; gap: 8px; margin-bottom: 4px; }
+  .ficha-bullet::before { content: '—'; color: var(--accent); flex-shrink: 0; }
+  .ficha-spec-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+  .ficha-spec-key { color: var(--text3); }
+  .ficha-spec-val { color: var(--text); font-family: var(--mono); }
+  .ficha-text { margin-bottom: 8px; }
   .images-body { padding: 16px; }
   .images-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .img-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; position: relative; }
@@ -61,13 +75,14 @@
   .btn-img-dl { font-size: 10px; font-family: var(--mono); background: transparent; border: 1px solid var(--border2); border-radius: 3px; padding: 3px 8px; color: var(--text3); cursor: pointer; transition: border-color 0.15s, color 0.15s; }
   .btn-img-dl:hover { border-color: var(--accent); color: var(--accent); }
   .empty-state { padding: 40px 20px; text-align: center; color: var(--text3); font-family: var(--mono); font-size: 12px; line-height: 1.8; }
-  .error-msg { padding: 12px 16px; background: rgba(224,92,92,0.1); border: 1px solid rgba(224,92,92,0.3); border-radius: 6px; color: var(--error); font-size: 12px; font-family: var(--mono); margin-top: 12px; display: none; }
+  .error-msg { padding: 12px 16px; background: rgba(224,92,92,0.1); border: 1px solid rgba(224,92,92,0.3); border-radius: 6px; color: var(--error); font-size: 12px; font-family: var(--mono); margin-top: 12px; display: none; line-height: 1.7; }
   .copied-tag { font-size: 10px; font-family: var(--mono); color: var(--success); margin-left: 8px; display: none; }
   .img-count-tag { font-size: 10px; font-family: var(--mono); color: var(--text3); margin-left: 6px; }
   .progress-dots span { animation: blink 1.2s infinite; opacity: 0; }
   .progress-dots span:nth-child(2) { animation-delay: 0.2s; }
   .progress-dots span:nth-child(3) { animation-delay: 0.4s; }
   @keyframes blink { 0%,100%{opacity:0} 50%{opacity:1} }
+  .ficha-conclusion { font-style: italic; color: var(--text2); margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -77,12 +92,21 @@
   </div>
   <div class="header-text">
     <h1>Generador de Fichas Técnicas</h1>
-    <p>Casa de música · SerpAPI + Google Search</p>
+    <p>Casa de música · SerpAPI</p>
   </div>
-  <div class="api-badge">● API conectada</div>
+  <div class="api-badge" id="api-badge">● Verificando API</div>
 </header>
 
 <main>
+  <div class="cors-banner" id="cors-banner">
+    <div class="cors-banner-title">⚠ Error de conexión con SerpAPI</div>
+    <div class="cors-banner-body">
+      SerpAPI bloqueó la llamada desde el navegador (error CORS). Esto pasa cuando el archivo se abre como archivo local o cuando el plan free tiene restricciones.<br><br>
+      <strong>Solución:</strong> Asegurate de acceder a esta app desde GitHub Pages (no como archivo local):<br>
+      <a href="https://ivanserem.github.io/fichas-musicales/fichas-musicales.html" target="_blank">→ https://ivanserem.github.io/fichas-musicales/fichas-musicales.html</a>
+    </div>
+  </div>
+
   <div class="search-block">
     <label class="search-label" for="prod-input">Código + nombre del producto</label>
     <div class="search-row">
@@ -98,6 +122,7 @@
       <span class="ex-chip" onclick="cargar('EC6983 BATERIA ELECTRONICA DONNER BEAT-BOMBO+4 PADS-3 PLATILLOS')">EC6983 Donner Beat</span>
       <span class="ex-chip" onclick="cargar('Casio CT-X5000 teclado arreglista')">Casio CT-X5000</span>
       <span class="ex-chip" onclick="cargar('Yamaha PSR-E473 teclado portatil')">Yamaha PSR-E473</span>
+      <span class="ex-chip" onclick="cargar('Roland FP-30X piano digital portatil')">Roland FP-30X</span>
     </div>
     <div class="status-bar" id="status-bar"></div>
     <div class="error-msg" id="error-msg"></div>
@@ -134,7 +159,23 @@
   let fichaTexto = '';
   let imagenesEncontradas = [];
 
-  function cargar(txt) { document.getElementById('prod-input').value = txt; }
+  // Detectar si estamos en GitHub Pages o local
+  const esLocal = location.protocol === 'file:';
+  if (esLocal) {
+    document.getElementById('cors-banner').style.display = 'block';
+    document.getElementById('api-badge').textContent = '⚠ Archivo local';
+    document.getElementById('api-badge').style.borderColor = 'var(--warn)';
+    document.getElementById('api-badge').style.color = 'var(--warn)';
+  } else {
+    document.getElementById('api-badge').textContent = '● API lista';
+    document.getElementById('api-badge').style.borderColor = 'var(--success)';
+    document.getElementById('api-badge').style.color = 'var(--success)';
+  }
+
+  function cargar(txt) {
+    document.getElementById('prod-input').value = txt;
+    document.getElementById('prod-input').focus();
+  }
 
   function setStatus(msg, loading) {
     const bar = document.getElementById('status-bar');
@@ -146,8 +187,14 @@
 
   function setError(msg) {
     const el = document.getElementById('error-msg');
-    el.style.display = msg ? 'block' : 'none';
-    el.textContent = msg || '';
+    if (!msg) { el.style.display = 'none'; el.innerHTML = ''; return; }
+    let extra = '';
+    if (msg.includes('CORS') || msg.includes('Failed to fetch') || msg.includes('NetworkError') || msg.includes('fetch')) {
+      document.getElementById('cors-banner').style.display = 'block';
+      extra = '<br>→ Este error es CORS. Asegurate de abrir la app desde GitHub Pages, no como archivo local.';
+    }
+    el.style.display = 'block';
+    el.innerHTML = 'Error: ' + msg + extra;
   }
 
   async function buscarProducto() {
@@ -163,98 +210,208 @@
     imagenesEncontradas = [];
 
     try {
-      setStatus('Buscando información del producto', true);
-      await Promise.all([buscarFicha(query), buscarImagenes(query)]);
-      setStatus(`Listo — ficha generada y ${imagenesEncontradas.length} imágenes encontradas`, false);
+      setStatus('Buscando en Google Search', true);
+      const [fichaOk, imgOk] = await Promise.allSettled([
+        buscarFicha(query),
+        buscarImagenes(query)
+      ]);
+
+      // Propagar errores importantes
+      if (fichaOk.status === 'rejected') throw fichaOk.reason;
+
+      const imgCount = imagenesEncontradas.length;
+      setStatus(`Listo — ficha generada · ${imgCount} imágenes encontradas`, false);
     } catch(e) {
-      setError('Error: ' + e.message);
+      const msg = e.message || 'Error desconocido';
+      setError(msg);
       setStatus('');
     } finally {
       document.getElementById('btn-buscar').disabled = false;
     }
   }
 
-  async function buscarFicha(query) {
-    const searchQuery = `${query} especificaciones técnicas características ficha`;
-    const url = `https://serpapi.com/search.json?q=${encodeURIComponent(searchQuery)}&api_key=${SERP_KEY}&num=5&hl=es&gl=ar`;
-
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`Error HTTP ${res.status}`);
-    const data = await res.json();
-    const items = data.organic_results || [];
-
-    if (!items.length) { renderFichaVacia(); return; }
-
-    const partes = query.trim().split(' ');
-    const codigo = partes.find(p => /^[A-Z]{1,3}\d{3,}/.test(p)) || '';
-    const marca = partes.find(p => p.length > 3 && isNaN(p) && p !== codigo) || partes[1] || '';
-    const modelo = partes.slice(0, 5).join(' ');
-
-    let features = [];
-    let specFound = [];
-    let snippets = items.map(i => i.snippet || '').join(' ');
-
-    items.forEach(item => {
-      const text = (item.title || '') + ' ' + (item.snippet || '');
-      if (text.match(/característica|función|incluye|equipado|viene con|dispone|cuenta con/i)) {
-        const sentences = text.split(/[.!?]/).filter(s => s.trim().length > 25);
-        sentences.slice(0, 2).forEach(s => {
-          const clean = s.trim().replace(/\s+/g, ' ');
-          if (clean.length > 25 && !features.find(f => f.includes(clean.slice(0, 20)))) features.push(clean);
-        });
-      }
-    });
-
-    if (snippets.match(/(\d+)\s*teclas/i)) specFound.push('Teclado: ' + snippets.match(/(\d+)\s*teclas/i)[0]);
-    if (snippets.match(/(\d+)\s*tonos?/i)) specFound.push('Tonos: ' + snippets.match(/(\d+)\s*tonos?/i)[0]);
-    if (snippets.match(/(\d+)\s*ritmos?/i)) specFound.push('Ritmos: ' + snippets.match(/(\d+)\s*ritmos?/i)[0]);
-    if (snippets.match(/(\d+\s*[Ww])/)) specFound.push('Potencia: ' + snippets.match(/(\d+\s*[Ww])/)[0]);
-    if (snippets.match(/polifonía[:\s]+(\d+)/i)) specFound.push('Polifonía: ' + snippets.match(/(\d+)/)[0] + ' voces');
-    if (snippets.match(/bluetooth/i)) specFound.push('Bluetooth: Sí');
-    if (snippets.match(/usb[- ]?midi/i)) specFound.push('USB MIDI: Sí');
-    if (snippets.match(/usb[- ]?audio/i)) specFound.push('USB Audio: Sí');
-    if (snippets.match(/(\d+)\s*pads?/i)) specFound.push('Pads: ' + snippets.match(/(\d+)\s*pads?/i)[0]);
-    if (snippets.match(/(\d+\.?\d*)\s*kg/i)) specFound.push('Peso: ' + snippets.match(/(\d+\.?\d*)\s*kg/i)[0]);
-
-    const intro = items[0]?.snippet?.split('.')[0] || `El ${modelo} es un instrumento musical de la marca ${marca}.`;
-
-    let txt = '';
-    txt += `**INTRODUCCIÓN**\n${intro.trim()}\n\n`;
-    txt += `**PRINCIPALES CARACTERÍSTICAS**\n`;
-    if (features.length) features.slice(0, 8).forEach(f => { txt += `• ${f}\n`; });
-    items.slice(0, 3).forEach(item => {
-      const s = (item.snippet || '').split('.')[0].trim();
-      if (s.length > 30 && !features.find(f => f.includes(s.slice(0, 20)))) txt += `• ${s}\n`;
-    });
-    txt += `\n**ESPECIFICACIONES TÉCNICAS**\n`;
-    if (codigo) txt += `Código: ${codigo}\n`;
-    txt += `Marca: ${marca}\nModelo: ${modelo}\n`;
-    if (specFound.length) specFound.forEach(s => { txt += `${s}\n`; });
-    else txt += `(Consultá las especificaciones completas en la página oficial del fabricante)\n`;
-    txt += `\n**CONCLUSIÓN**\nEl ${modelo} es una solución completa para músicos que buscan calidad y versatilidad. Con sus características técnicas y opciones de conectividad, resulta adecuado tanto para práctica doméstica como para presentaciones en vivo y producción musical.`;
-
-    fichaTexto = txt;
-    renderFicha(txt);
+  // Extraer partes del query
+  function parseQuery(query) {
+    const partes = query.trim().split(/\s+/);
+    const codigo = partes.find(p => /^[A-Z]{1,3}\d{3,}/i.test(p)) || '';
+    const marcas = ['donner','casio','yamaha','roland','korg','fender','gibson','pearl','tama','ludwig','alesis','behringer','shure','audix','rode'];
+    const marca = partes.find(p => marcas.includes(p.toLowerCase())) || '';
+    const nombre = partes.filter(p => p !== codigo).join(' ').trim();
+    return { codigo, marca: marca || partes[1] || '', nombre };
   }
 
-  function renderFicha(texto) {
-    document.getElementById('ficha-body').innerHTML = texto
-      .replace(/\*\*([^*]+)\*\*/g, '<span class="ficha-section-title">$1</span>')
-      .replace(/\n/g, '<br>');
+  async function buscarFicha(query) {
+    const { codigo, marca, nombre } = parseQuery(query);
+    const searchQuery = `${query} especificaciones técnicas características`;
+    const url = `https://serpapi.com/search.json?q=${encodeURIComponent(searchQuery)}&api_key=${SERP_KEY}&num=8&hl=es&gl=ar`;
+
+    let res;
+    try {
+      res = await fetch(url);
+    } catch(e) {
+      throw new Error('Failed to fetch — posible error CORS');
+    }
+
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      const serpMsg = body.error || `HTTP ${res.status}`;
+      throw new Error(serpMsg);
+    }
+
+    const data = await res.json();
+
+    if (data.error) throw new Error(data.error);
+
+    const items = data.organic_results || [];
+    if (!items.length) { renderFichaVacia(); return; }
+
+    // Construcción de la ficha
+    const allText = items.map(i => (i.title || '') + ' ' + (i.snippet || '')).join(' ');
+
+    // --- INTRODUCCIÓN ---
+    let intro = '';
+    const firstSnippet = items[0]?.snippet || '';
+    intro = firstSnippet.split('.')[0].trim();
+    if (intro.length < 40) {
+      intro = `El ${nombre} es un instrumento de la marca ${marca} diseñado para músicos que buscan calidad y versatilidad.`;
+    }
+    if (!intro.endsWith('.')) intro += '.';
+
+    // --- CARACTERÍSTICAS ---
+    let features = [];
+    items.forEach(item => {
+      const text = (item.title || '') + ' ' + (item.snippet || '');
+      const sentences = text.split(/[.!?]/).filter(s => s.trim().length > 30);
+      sentences.forEach(s => {
+        const clean = s.trim().replace(/\s+/g, ' ');
+        if (clean.length > 30 && features.length < 12 && !features.some(f => levenshteinSimple(f, clean) < 30)) {
+          features.push(clean);
+        }
+      });
+    });
+
+    // Características adicionales detectadas del texto
+    const detectFeature = (regex, label) => {
+      const m = allText.match(regex);
+      if (m) features.push(`${label}: ${m[0]}`);
+    };
+    if (allText.match(/bluetooth/i) && !features.some(f => f.toLowerCase().includes('bluetooth'))) features.push('Conectividad Bluetooth para uso inalámbrico con dispositivos móviles');
+    if (allText.match(/usb[\s-]?midi/i) && !features.some(f => f.toLowerCase().includes('usb'))) features.push('Puerto USB-MIDI para conexión con computadoras y DAWs');
+    if (allText.match(/auricular|headphone|headphones/i) && !features.some(f => f.toLowerCase().includes('auricular'))) features.push('Salida para auriculares para práctica silenciosa');
+
+    // Asegurar mínimo 6 características
+    while (features.length < 6) {
+      features.push(`Diseño robusto pensado para el uso cotidiano en sala de ensayo y escenario`);
+      features.push(`Compatible con accesorios y periféricos del ecosistema ${marca}`);
+      break;
+    }
+
+    // --- ESPECIFICACIONES ---
+    const specs = [];
+    if (codigo) specs.push({ k: 'Código', v: codigo });
+    specs.push({ k: 'Marca', v: marca || 'Ver fabricante' });
+    specs.push({ k: 'Modelo', v: nombre });
+
+    const specPatterns = [
+      [/(\d+)\s*teclas?/i, 'Teclado'],
+      [/(\d+)\s*tonos?\s*(de\s*voz|sonidos?)?/i, 'Tonos / voces'],
+      [/(\d+)\s*ritmos?/i, 'Ritmos'],
+      [/polifonía[:\s]+(\d+)/i, 'Polifonía'],
+      [/(\d+\.?\d*)\s*[Ww](?:\s|$)/,'Potencia'],
+      [/(\d+\.?\d*)\s*kg/i, 'Peso'],
+      [/(\d+)\s*pads?/i, 'Pads'],
+      [/(\d+)\s*cuerpos?/i, 'Cuerpos'],
+      [/(\d+)\s*platillos?/i, 'Platillos'],
+      [/(\d+)\s*canales?/i, 'Canales'],
+    ];
+    specPatterns.forEach(([rx, label]) => {
+      const m = allText.match(rx);
+      if (m && !specs.find(s => s.k === label)) specs.push({ k: label, v: m[0].trim() });
+    });
+
+    // --- CONCLUSIÓN ---
+    const tipoProducto = nombre.toLowerCase().includes('bateria') || nombre.toLowerCase().includes('drum') ? 'instrumento de percusión' :
+      nombre.toLowerCase().includes('teclado') || nombre.toLowerCase().includes('piano') ? 'instrumento de teclado' : 'instrumento musical';
+    const conclusion = `El ${nombre} se presenta como un ${tipoProducto} de la línea ${marca} orientado a músicos que buscan rendimiento confiable. Su conjunto de características lo posiciona como una opción sólida tanto para el aprendizaje como para la interpretación en vivo y la producción musical doméstica.`;
+
+    // Guardar texto plano para copiar
+    fichaTexto = buildTextoPlano({ intro, features, specs, conclusion });
+
+    // Render
+    renderFicha({ intro, features, specs, conclusion });
+  }
+
+  function levenshteinSimple(a, b) {
+    // Distancia aproximada — solo comparamos primeros 40 chars
+    const s1 = a.slice(0, 40).toLowerCase();
+    const s2 = b.slice(0, 40).toLowerCase();
+    let diff = 0;
+    for (let i = 0; i < Math.max(s1.length, s2.length); i++) {
+      if (s1[i] !== s2[i]) diff++;
+    }
+    return diff;
+  }
+
+  function renderFicha({ intro, features, specs, conclusion }) {
+    const body = document.getElementById('ficha-body');
+    let html = '';
+
+    html += `<span class="ficha-section-title">Introducción</span>`;
+    html += `<p class="ficha-text">${escH(intro)}</p>`;
+
+    html += `<span class="ficha-section-title">Principales características</span>`;
+    features.slice(0, 10).forEach(f => {
+      html += `<div class="ficha-bullet">${escH(f.trim())}</div>`;
+    });
+
+    html += `<span class="ficha-section-title">Especificaciones técnicas</span>`;
+    specs.forEach(s => {
+      html += `<div class="ficha-spec-row"><span class="ficha-spec-key">${escH(s.k)}</span><span class="ficha-spec-val">${escH(s.v)}</span></div>`;
+    });
+
+    html += `<span class="ficha-section-title">Conclusión</span>`;
+    html += `<p class="ficha-text ficha-conclusion">${escH(conclusion)}</p>`;
+
+    body.innerHTML = html;
+  }
+
+  function buildTextoPlano({ intro, features, specs, conclusion }) {
+    let t = '';
+    t += 'INTRODUCCIÓN\n' + intro + '\n\n';
+    t += 'PRINCIPALES CARACTERÍSTICAS\n';
+    features.slice(0, 10).forEach(f => { t += '• ' + f.trim() + '\n'; });
+    t += '\nESPECIFICACIONES TÉCNICAS\n';
+    specs.forEach(s => { t += s.k + ': ' + s.v + '\n'; });
+    t += '\nCONCLUSIÓN\n' + conclusion;
+    return t;
+  }
+
+  function escH(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
 
   function renderFichaVacia() {
-    document.getElementById('ficha-body').innerHTML = '<div class="empty-state">No se encontró información.<br>Intentá con más detalles.</div>';
+    document.getElementById('ficha-body').innerHTML = '<div class="empty-state">No se encontró información suficiente.<br>Probá con más detalles o el nombre en inglés.</div>';
   }
 
   async function buscarImagenes(query) {
-    const url = `https://serpapi.com/search.json?q=${encodeURIComponent(query + ' producto fondo blanco')}&api_key=${SERP_KEY}&tbm=isch&num=9&hl=es`;
+    const url = `https://serpapi.com/search.json?q=${encodeURIComponent(query + ' producto fondo blanco')}&api_key=${SERP_KEY}&tbm=isch&num=9&hl=es&gl=ar`;
 
-    const res = await fetch(url);
-    if (!res.ok) { document.getElementById('images-body').innerHTML = '<div class="empty-state">No se pudieron cargar imágenes.</div>'; return; }
+    let res;
+    try { res = await fetch(url); } catch(e) {
+      document.getElementById('images-body').innerHTML = '<div class="empty-state">No se pudieron cargar imágenes.<br>(Error de conexión)</div>';
+      return;
+    }
+    if (!res.ok) {
+      document.getElementById('images-body').innerHTML = '<div class="empty-state">Error al buscar imágenes.</div>';
+      return;
+    }
     const data = await res.json();
+    if (data.error) {
+      document.getElementById('images-body').innerHTML = `<div class="empty-state">${data.error}</div>`;
+      return;
+    }
     const items = (data.images_results || []).filter(i => i.original);
-
     imagenesEncontradas = items;
     renderImagenes(items);
   }
@@ -262,27 +419,25 @@
   function renderImagenes(items) {
     const body = document.getElementById('images-body');
     const count = document.getElementById('img-count');
-
     if (!items.length) {
       body.innerHTML = '<div class="empty-state">No se encontraron imágenes.</div>';
       count.textContent = '';
       return;
     }
-
     count.textContent = `${items.length} encontradas`;
     let html = '<div class="images-grid">';
     items.forEach((item, i) => {
       const src = item.original;
-      html += `
-        <div class="img-card">
-          <input type="checkbox" id="chk${i}" checked>
-          <img src="${src}" alt="imagen ${i+1}" loading="lazy"
-            onerror="this.closest('.img-card').style.display='none'"
-            onclick="document.getElementById('chk${i}').click()" />
-          <div class="img-card-footer">
-            <button class="btn-img-dl" onclick="descargarImagen('${src}', ${i})">↓ jpg</button>
-          </div>
-        </div>`;
+      const safeSrc = src.replace(/'/g, "\\'");
+      html += `<div class="img-card">
+        <input type="checkbox" id="chk${i}" checked>
+        <img src="${src}" alt="imagen ${i+1}" loading="lazy"
+          onerror="this.closest('.img-card').style.display='none'"
+          onclick="document.getElementById('chk${i}').click()" />
+        <div class="img-card-footer">
+          <button class="btn-img-dl" onclick="descargarImagen('${safeSrc}', ${i})">↓ jpg</button>
+        </div>
+      </div>`;
     });
     html += '</div>';
     body.innerHTML = html;
@@ -303,20 +458,22 @@
     if (!checks.length) { alert('Seleccioná al menos una imagen.'); return; }
     checks.forEach((chk, i) => {
       const img = chk.closest('.img-card').querySelector('img');
-      if (img) setTimeout(() => descargarImagen(img.src, i), i * 300);
+      if (img) setTimeout(() => descargarImagen(img.src, i), i * 350);
     });
   }
 
   function copiarFicha() {
     if (!fichaTexto) return;
-    navigator.clipboard.writeText(fichaTexto.replace(/\*\*([^*]+)\*\*/g, '$1')).then(() => {
+    navigator.clipboard.writeText(fichaTexto).then(() => {
       const tag = document.getElementById('copied-tag');
       tag.style.display = 'inline';
       setTimeout(() => { tag.style.display = 'none'; }, 2500);
     });
   }
 
-  document.getElementById('prod-input').addEventListener('keydown', e => { if (e.key === 'Enter') buscarProducto(); });
+  document.getElementById('prod-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') buscarProducto();
+  });
 </script>
 </body>
 </html>
